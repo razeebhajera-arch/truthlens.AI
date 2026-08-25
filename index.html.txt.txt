@@ -1,0 +1,1044 @@
+/* =====================================
+   TRUTHLENS JAVASCRIPT
+===================================== */
+
+
+/* =====================================
+   NAVIGATION
+===================================== */
+
+const mobileMenuButton =
+    document.getElementById("mobileMenuButton");
+
+const navMenu =
+    document.getElementById("navMenu");
+
+
+mobileMenuButton.addEventListener("click", () => {
+
+    navMenu.classList.toggle("open");
+
+});
+
+
+document.querySelectorAll(".nav-link").forEach(link => {
+
+    link.addEventListener("click", () => {
+
+        navMenu.classList.remove("open");
+
+    });
+
+});
+
+
+/* =====================================
+   SCROLL FUNCTIONS
+===================================== */
+
+function scrollToAnalyze() {
+
+    document
+        .getElementById("analyze")
+        .scrollIntoView({
+            behavior: "smooth"
+        });
+
+}
+
+
+function scrollToSection(id) {
+
+    document
+        .getElementById(id)
+        .scrollIntoView({
+            behavior: "smooth"
+        });
+
+}
+
+
+/* =====================================
+   ANALYSIS TABS
+===================================== */
+
+const tabs =
+    document.querySelectorAll(".analysis-tab");
+
+
+const panels = {
+
+    news: document.getElementById("newsPanel"),
+
+    image: document.getElementById("imagePanel"),
+
+    video: document.getElementById("videoPanel")
+
+};
+
+
+tabs.forEach(tab => {
+
+    tab.addEventListener("click", () => {
+
+        const type =
+            tab.getAttribute("data-type");
+
+        selectAnalysis(type);
+
+    });
+
+});
+
+
+function selectAnalysis(type) {
+
+    tabs.forEach(tab => {
+
+        tab.classList.remove("active");
+
+        if (
+            tab.getAttribute("data-type") === type
+        ) {
+            tab.classList.add("active");
+        }
+
+    });
+
+
+    Object.values(panels).forEach(panel => {
+
+        panel.classList.remove("active");
+
+    });
+
+
+    panels[type].classList.add("active");
+
+
+    document
+        .getElementById("analyze")
+        .scrollIntoView({
+            behavior: "smooth"
+        });
+
+}
+
+
+/* =====================================
+   NEWS CHARACTER COUNTER
+===================================== */
+
+const newsInput =
+    document.getElementById("newsInput");
+
+const characterCount =
+    document.getElementById("characterCount");
+
+
+newsInput.addEventListener("input", () => {
+
+    const length =
+        newsInput.value.length;
+
+    characterCount.textContent =
+        `${length} characters`;
+
+});
+
+
+/* =====================================
+   IMAGE UPLOAD
+===================================== */
+
+const imageInput =
+    document.getElementById("imageInput");
+
+const imagePreview =
+    document.getElementById("imagePreview");
+
+
+imageInput.addEventListener("change", () => {
+
+    const file =
+        imageInput.files[0];
+
+    if (!file) return;
+
+
+    imagePreview.innerHTML = "";
+
+
+    const image =
+        document.createElement("img");
+
+    image.src =
+        URL.createObjectURL(file);
+
+    image.alt =
+        "Selected image";
+
+
+    imagePreview.appendChild(image);
+
+    imagePreview.classList.add("show");
+
+});
+
+
+/* =====================================
+   VIDEO UPLOAD
+===================================== */
+
+const videoInput =
+    document.getElementById("videoInput");
+
+const videoPreview =
+    document.getElementById("videoPreview");
+
+
+videoInput.addEventListener("change", () => {
+
+    const file =
+        videoInput.files[0];
+
+    if (!file) return;
+
+
+    videoPreview.innerHTML = "";
+
+
+    const video =
+        document.createElement("video");
+
+    video.src =
+        URL.createObjectURL(file);
+
+    video.controls = true;
+
+
+    videoPreview.appendChild(video);
+
+    videoPreview.classList.add("show");
+
+});
+
+
+/* =====================================
+   RESULT ELEMENTS
+===================================== */
+
+const loadingBox =
+    document.getElementById("loadingBox");
+
+const resultContainer =
+    document.getElementById("resultContainer");
+
+const mainResultCard =
+    document.getElementById("mainResultCard");
+
+const resultIcon =
+    document.getElementById("resultIcon");
+
+const resultStatus =
+    document.getElementById("resultStatus");
+
+const bigScore =
+    document.getElementById("bigScore");
+
+const confidenceText =
+    document.getElementById("confidenceText");
+
+const reasonsContainer =
+    document.getElementById("reasons");
+
+
+/* =====================================
+   DEMO ANALYSIS
+===================================== */
+
+async function analyzeContent() {
+
+    const activeTab =
+        document.querySelector(
+            ".analysis-tab.active"
+        );
+
+    const type =
+        activeTab.getAttribute("data-type");
+
+
+    /* Validate NEWS */
+
+    if (type === "news") {
+
+        const text =
+            newsInput.value.trim();
+
+        if (text.length < 10) {
+
+            alert(
+                "Please enter some news or a claim before analyzing."
+            );
+
+            return;
+
+        }
+
+    }
+
+
+    /* Validate IMAGE */
+
+    if (
+        type === "image" &&
+        imageInput.files.length === 0
+    ) {
+
+        alert(
+            "Please select an image first."
+        );
+
+        return;
+
+    }
+
+
+    /* Validate VIDEO */
+
+    if (
+        type === "video" &&
+        videoInput.files.length === 0
+    ) {
+
+        alert(
+            "Please select a video first."
+        );
+
+        return;
+
+    }
+
+
+    /* Hide panels */
+
+    Object.values(panels).forEach(panel => {
+
+        panel.style.display = "none";
+
+    });
+
+
+    /* Show loading */
+
+    loadingBox.classList.add("show");
+
+
+    resultContainer.classList.remove("show");
+
+
+    /*
+       DEMO DELAY
+
+       In the real project this will become:
+
+       JavaScript
+            ↓
+       n8n Webhook
+            ↓
+       Hugging Face
+            ↓
+       n8n scoring
+            ↓
+       JavaScript result
+    */
+
+    await wait(2500);
+
+
+    /*
+       DEMO SCORE
+
+       This is NOT a real AI prediction.
+       It only demonstrates the UI.
+    */
+
+    const result =
+        generateDemoResult(type);
+
+
+    loadingBox.classList.remove("show");
+
+
+    showResult(result);
+
+}
+
+
+/* =====================================
+   DEMO RESULT GENERATOR
+===================================== */
+
+function generateDemoResult(type) {
+
+    let score;
+
+    let textScore;
+
+    let sourceScore;
+
+    let evidenceScore;
+
+    let mediaScore;
+
+
+    /*
+       Generate different demonstration
+       results so the UI can show
+       different statuses.
+    */
+
+    if (type === "news") {
+
+        score =
+            Math.floor(
+                Math.random() * 51
+            ) + 45;
+
+        textScore =
+            Math.floor(
+                Math.random() * 20
+            ) + 75;
+
+        sourceScore =
+            Math.floor(
+                Math.random() * 20
+            ) + 75;
+
+        evidenceScore =
+            Math.floor(
+                Math.random() * 30
+            ) + 60;
+
+        mediaScore =
+            Math.floor(
+                Math.random() * 20
+            ) + 75;
+
+    } else if (type === "image") {
+
+        score =
+            Math.floor(
+                Math.random() * 51
+            ) + 40;
+
+        textScore = 70;
+
+        sourceScore = 72;
+
+        evidenceScore = 68;
+
+        mediaScore =
+            Math.floor(
+                Math.random() * 25
+            ) + 70;
+
+    } else {
+
+        score =
+            Math.floor(
+                Math.random() * 51
+            ) + 40;
+
+        textScore = 75;
+
+        sourceScore = 70;
+
+        evidenceScore = 65;
+
+        mediaScore =
+            Math.floor(
+                Math.random() * 30
+            ) + 65;
+
+    }
+
+
+    let status;
+
+    let confidence;
+
+
+    if (score >= 70) {
+
+        status =
+            "LIKELY CREDIBLE";
+
+        confidence =
+            score >= 82
+                ? "High"
+                : "Medium";
+
+    } else if (score >= 45) {
+
+        status =
+            "UNCERTAIN";
+
+        confidence =
+            "Medium";
+
+    } else {
+
+        status =
+            "LIKELY FAKE";
+
+        confidence =
+            score <= 30
+                ? "High"
+                : "Medium";
+
+    }
+
+
+    return {
+
+        score,
+
+        status,
+
+        confidence,
+
+        textScore,
+
+        sourceScore,
+
+        evidenceScore,
+
+        mediaScore
+
+    };
+
+}
+
+
+/* =====================================
+   SHOW RESULT
+===================================== */
+
+function showResult(result) {
+
+    resultContainer.classList.add("show");
+
+
+    /* Remove previous result states */
+
+    mainResultCard.classList.remove(
+        "result-uncertain",
+        "result-fake"
+    );
+
+
+    /* Update score */
+
+    bigScore.textContent =
+        `${result.score}%`;
+
+
+    resultStatus.textContent =
+        result.status;
+
+
+    confidenceText.textContent =
+        result.confidence;
+
+
+    /* Determine status */
+
+    if (
+        result.status === "LIKELY CREDIBLE"
+    ) {
+
+        resultIcon.textContent = "✓";
+
+        mainResultCard.style.background =
+            "#eaf9f2";
+
+        resultStatus.style.color =
+            "#18875a";
+
+        resultIcon.style.background =
+            "#22a06b";
+
+    }
+
+
+    else if (
+        result.status === "UNCERTAIN"
+    ) {
+
+        mainResultCard.classList.add(
+            "result-uncertain"
+        );
+
+        resultIcon.textContent = "!";
+
+        resultStatus.style.color =
+            "#9a7000";
+
+    }
+
+
+    else {
+
+        mainResultCard.classList.add(
+            "result-fake"
+        );
+
+        resultIcon.textContent = "×";
+
+        resultStatus.style.color =
+            "#b4453b";
+
+    }
+
+
+    /* Update progress */
+
+    updateScore(
+        "textScore",
+        "textProgress",
+        result.textScore
+    );
+
+
+    updateScore(
+        "sourceScore",
+        "sourceProgress",
+        result.sourceScore
+    );
+
+
+    updateScore(
+        "evidenceScore",
+        "evidenceProgress",
+        result.evidenceScore
+    );
+
+
+    updateScore(
+        "mediaScore",
+        "mediaProgress",
+        result.mediaScore
+    );
+
+
+    /* Reasons */
+
+    generateReasons(result);
+
+
+    /* Scroll */
+
+    setTimeout(() => {
+
+        resultContainer.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+    }, 100);
+
+}
+
+
+/* =====================================
+   SCORE UPDATE
+===================================== */
+
+function updateScore(
+    textId,
+    progressId,
+    score
+) {
+
+    document.getElementById(
+        textId
+    ).textContent =
+        `${score}%`;
+
+
+    document.getElementById(
+        progressId
+    ).style.width =
+        `${score}%`;
+
+}
+
+
+/* =====================================
+   REASONS
+===================================== */
+
+function generateReasons(result) {
+
+    reasonsContainer.innerHTML = "";
+
+
+    let reasons = [];
+
+
+    if (
+        result.status === "LIKELY CREDIBLE"
+    ) {
+
+        reasons = [
+
+            "No strong misinformation indicators detected.",
+
+            "The content shows relatively credible characteristics.",
+
+            "Supporting evidence indicators were identified.",
+
+            "No strong manipulation indicators were detected."
+
+        ];
+
+    }
+
+
+    else if (
+        result.status === "UNCERTAIN"
+    ) {
+
+        reasons = [
+
+            "The available signals do not provide a clear conclusion.",
+
+            "Some credibility indicators are positive while others are weak.",
+
+            "Additional independent verification is recommended.",
+
+            "The AI model cannot confidently classify the content."
+
+        ];
+
+    }
+
+
+    else {
+
+        reasons = [
+
+            "Several suspicious misinformation indicators were detected.",
+
+            "The available evidence appears insufficient.",
+
+            "The source or content characteristics require caution.",
+
+            "Independent verification is strongly recommended."
+
+        ];
+
+    }
+
+
+    reasons.forEach(reason => {
+
+        const div =
+            document.createElement("div");
+
+        div.className =
+            "reason";
+
+        div.textContent =
+            reason;
+
+        reasonsContainer.appendChild(div);
+
+    });
+
+}
+
+
+/* =====================================
+   RESET ANALYSIS
+===================================== */
+
+function resetAnalysis() {
+
+    resultContainer.classList.remove(
+        "show"
+    );
+
+
+    loadingBox.classList.remove(
+        "show"
+    );
+
+
+    Object.values(panels).forEach(panel => {
+
+        panel.style.display = "";
+
+    });
+
+
+    panels.news.classList.add(
+        "active"
+    );
+
+
+    tabs.forEach(tab => {
+
+        tab.classList.remove(
+            "active"
+        );
+
+        if (
+            tab.getAttribute("data-type")
+            === "news"
+        ) {
+
+            tab.classList.add(
+                "active"
+            );
+
+        }
+
+    });
+
+
+    newsInput.value = "";
+
+    characterCount.textContent =
+        "0 characters";
+
+
+    imageInput.value = "";
+
+    videoInput.value = "";
+
+
+    imagePreview.innerHTML = "";
+
+    videoPreview.innerHTML = "";
+
+
+    imagePreview.classList.remove(
+        "show"
+    );
+
+    videoPreview.classList.remove(
+        "show"
+    );
+
+
+    document
+        .getElementById("analyze")
+        .scrollIntoView({
+            behavior: "smooth"
+        });
+
+}
+
+
+/* =====================================
+   WAIT FUNCTION
+===================================== */
+
+function wait(milliseconds) {
+
+    return new Promise(resolve => {
+
+        setTimeout(
+            resolve,
+            milliseconds
+        );
+
+    });
+
+}
+
+
+/* =====================================
+   DAILY NEWS FILTER
+===================================== */
+
+const filterButtons =
+    document.querySelectorAll(
+        ".filter-button"
+    );
+
+const newsCards =
+    document.querySelectorAll(
+        ".news-card"
+    );
+
+
+filterButtons.forEach(button => {
+
+    button.addEventListener(
+        "click",
+        () => {
+
+            filterButtons.forEach(btn => {
+
+                btn.classList.remove(
+                    "active"
+                );
+
+            });
+
+            button.classList.add(
+                "active"
+            );
+
+
+            const filter =
+                button.getAttribute(
+                    "data-filter"
+                );
+
+
+            newsCards.forEach(card => {
+
+                const category =
+                    card.getAttribute(
+                        "data-category"
+                    );
+
+
+                if (
+                    filter === "all" ||
+                    category === filter
+                ) {
+
+                    card.style.display =
+                        "";
+
+                } else {
+
+                    card.style.display =
+                        "none";
+
+                }
+
+            });
+
+        }
+    );
+
+});
+
+
+/* =====================================
+   DAILY NEWS SEARCH
+===================================== */
+
+const newsSearch =
+    document.getElementById(
+        "newsSearch"
+    );
+
+
+newsSearch.addEventListener(
+    "input",
+    () => {
+
+        const search =
+            newsSearch.value
+                .toLowerCase()
+                .trim();
+
+
+        newsCards.forEach(card => {
+
+            const text =
+                card.textContent
+                    .toLowerCase();
+
+
+            if (
+                text.includes(search)
+            ) {
+
+                card.style.display =
+                    "";
+
+            } else {
+
+                card.style.display =
+                    "none";
+
+            }
+
+        });
+
+    }
+);
+
+
+/* =====================================
+   ACTIVE NAVIGATION ON SCROLL
+===================================== */
+
+const sections =
+    document.querySelectorAll(
+        "section[id]"
+    );
+
+
+window.addEventListener(
+    "scroll",
+    () => {
+
+        let current = "";
+
+
+        sections.forEach(section => {
+
+            const sectionTop =
+                section.offsetTop - 120;
+
+
+            if (
+                window.scrollY >= sectionTop
+            ) {
+
+                current =
+                    section.getAttribute(
+                        "id"
+                    );
+
+            }
+
+        });
+
+
+        document
+            .querySelectorAll(
+                ".nav-link"
+            )
+            .forEach(link => {
+
+                link.classList.remove(
+                    "active"
+                );
+
+
+                if (
+                    link.getAttribute(
+                        "href"
+                    ) === `#${current}`
+                ) {
+
+                    link.classList.add(
+                        "active"
+                    );
+
+                }
+
+            });
+
+    }
+);
